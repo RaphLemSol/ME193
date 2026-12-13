@@ -1074,3 +1074,22 @@ Walk 14 would be 4 over the limit of 10, so ask first.
 7. **Afterward:** evening steps over USB (NolopNav off, Tufts_Robot, How Many Steps the
    default and running, MQTT samples flowing); pull the walk file; record it in the walk
    table and this log (what the board said vs what the tester did); commit and push.
+
+## 2026-11-20: Cinth added as a walker on the page
+
+The page's walker list is now Mohammed, Raph, Cinth (`uno_q/assets/index.html`), for the final
+test with a walker who doesn't know the route. Only the list changed: the board accepts any
+name made of letters and digits (it goes into the walk's file name, e.g.
+`Cinth_dagger_W14.csv`), and the policy doesn't use the walker. Checked on the laptop: the page
+lists Cinth, remembers it after a reload, and sends walker=Cinth to the board; the board's
+WalkStore names the file Cinth_dagger_W01.csv in a test folder.
+
+Page copied to the board over USB (only `assets/index.html`, temporary name then renamed, no
+app restart); the board serves it with Cinth in the list (same file as the laptop's).
+
+**Sensor not answering, fixed by a wire:** after the board was plugged into the laptop (it
+rebooted), every reading was bad with `no_answer` (the MPU6050 didn't reply over I2C) and the
+heading stayed at 0.0, although the sketch had started (37-line burst). The GND wire to the
+MPU6050 had come loose. After reconnecting it: "Sensor reading again" (4:44:57 pm), then 1004
+readings in 10 s with 0 bad, offset measured (gx 34.3, still), heading moving. Check the four
+sensor wires (VCC 3.3 V, GND, SDA, SCL) whenever the board has been moved.

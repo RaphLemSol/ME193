@@ -1,0 +1,5 @@
+name: Sound Test
+description: "Plays test tones on two speakers wired to D10 and D11"
+ports: []
+bricks: []
+icon: 🔊

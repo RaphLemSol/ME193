@@ -81,7 +81,7 @@ walk, a snapshot of what the sensors said and which button was pressed then.
 | Column | What it means, in plain words |
 |---|---|
 | `walk` | Which walk this row belongs to (the walk number, the same on every row of a file). |
-| `walker` | Who was walking: Mohammed or Raph. |
+| `walker` | Who was walking: Mohammed or Raph, or Cinth (a tester who didn't know the route, added 2026-11-20). |
 | `kind` | `demo` (a recorded walk) or `dagger` (a correction walk). |
 | `t_ms` | The phone's clock when this row was saved, in milliseconds (1000 ms = 1 second). It is a standard computer clock (counting from 1 Jan 1970), so subtract a walk's first `t_ms` to get the time since that walk started. |
 | `steps` | How many steps the walker has taken since the walk began, as a whole number (the counter's running total, rounded down). |

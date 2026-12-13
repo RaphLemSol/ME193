@@ -1,0 +1,5 @@
+name: Robot Photographer
+description: "Webcam turret that finds people, waits for a smile and takes their photo; plain-English missions over MQTT planned by an on-board LLM"
+ports: [7000]
+bricks: []
+icon: 📷

@@ -1,0 +1,156 @@
+<title>Photographer Wiring Diagram</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a bench reference sheet to wire from
+   IDEA a printed lab schematic taped above the breadboard
+   PICTURE the full wiring schematic, every part drawn as a board with its real pin names
+   COLOUR white sheet, oxford blue title band, wire colours carry the nets, magenta for warnings
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT title band, schematic full width, then warnings and pin tables in columns; schematic scrolls sideways on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#101828,#e8ecf6);--muted:light-dark(#4a5568,#a9b3c9);--line:light-dark(#d9dee8,#26324f);--panel:light-dark(#f6f8fc,#0d1a3a);--band:#0b1f4b;--warn:#e0115f;--gnd:light-dark(#1b1b1b,#d0d4dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem)}
+h1{font:700 clamp(32px,4.5vw,48px)/1.05 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+header p{margin:0;max-width:68ch;color:#d5dcf0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:14px;color:#fff}
+.legend span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.legend i{width:26px;height:4px;border-radius:2px;display:inline-block}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.scroll svg{display:block;min-width:960px;width:100%;height:auto}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+svg text{font-family:"Red Hat Text",sans-serif;font-size:13px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+svg .on{fill:#fff;stroke:none}
+svg .t{font-family:"Red Hat Display",sans-serif;font-weight:700;font-size:16px;fill:#fff;stroke:none}
+svg .s{font-size:13px;fill:#e6ecff;stroke:none}
+svg .wl{font-weight:600}
+.warn{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-bottom:28px}
+.warn div{border-left:4px solid var(--warn);background:var(--panel);padding:12px 14px;border-radius:0 8px 8px 0}
+.warn b{display:block;margin-bottom:2px}
+h2{font:700 24px/1.15 "Red Hat Display",sans-serif;letter-spacing:-.01em;margin:0 0 14px}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:24px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel)}
+.card h3{margin:0 0 8px;font:700 17px/1.2 "Red Hat Display",sans-serif}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:14px}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap;font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}}
+</style>
+
+<header class="band">
+  <div class="inner">
+    <h1>Robot photographer wiring</h1>
+    <p>Arduino UNO Q, Cytron Maker Drive, turret and arm TT motors, MPU6050 on the turntable, HC-SR04, speaker, photoresistor, button and a USB webcam. The 12 V battery feeds the UNO Q's VIN, and the UNO Q's 5V pin powers the motors through the Cytron. The pins match <code>photographer/sketch/sketch.ino</code>. A dot marks where wires join; wires that cross without a dot are not connected.</p>
+    <div class="legend" id="legend"></div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="inner">
+    <div class="scroll"><svg id="sch" viewBox="0 0 1240 800" role="img" aria-label="Wiring schematic for BB-8"></svg></div>
+    <p class="hint">On a phone, scroll the diagram sideways.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="inner">
+    <div class="warn">
+      <div><b>Motors run off the UNO Q's 5V pin</b>Never 3.3V, and never 12 V straight onto the Cytron (max 9.5 V). If the board resets when the motors start, ramp the speed up gently or go back to a separate buck converter.</div>
+      <div><b>Speaker always through its resistor</b>D10 → 270 Ω → speaker → GND keeps the pin at about 12 mA. Without the resistor, a 4–8 Ω speaker would try to pull far more and could damage D10. For louder beeps, switch to an NPN transistor driven from 5V.</div>
+      <div><b>One common ground</b>Battery –, Cytron GND and VB–, UNO Q GND, the NPN emitter and every sensor GND must all be connected, or the motor PWM and sensor readings won't work.</div>
+    </div>
+
+    <h2>Every connection</h2>
+    <div class="tables" id="tables"></div>
+  </div>
+</section>
+
+<script>
+{
+const C={v12:"#d62828",v6:"#f77f00",gnd:"var(--gnd)",v33:"#1d6fd8",v5:"#c2185b",pwm:"#7b3fbf",sda:"#2a9d4b",scl:"#c99700",trig:"#0aa5b8",echo:"#8d5a2b",dig:"#5c6bc0",ana:"#6d8f00",mot:"#888"};
+
+const legend=[["12 V",C.v12],["GND","#1b1b1b"],["3.3 V",C.v33],["5 V (also motor power)",C.v5],["PWM to Cytron",C.pwm],["SDA",C.sda],["SCL",C.scl],["Trig",C.trig],["Echo",C.echo],["Button",C.dig],["Speaker",C.v6],["Light",C.ana],["USB","#0aa5b8"]];
+document.getElementById("legend").innerHTML=legend.map(([n,c])=>`<span><i style="background:${c===("#1b1b1b")?"#cfd6e6":c}"></i>${n}</span>`).join("");
+
+// Parts: x, y, w, h, title, subtitle, fill, pins [x, y, label, side]
+const parts=[
+ [100,95,100,75,"Battery","12 V portable","#3b4252",[[140,95,"+","t"],[100,135,"–","l"]]],
+ [330,230,200,250,"Cytron","Maker Drive","#b3202a",[[330,270,"VB+","l"],[330,310,"VB–","l"],[530,330,"M1A","r"],[530,360,"M1B","r"],[530,390,"M2A","r"],[530,420,"M2B","r"],[530,450,"GND","r"],[360,480,"M1","b"],[390,480,"",""],[460,480,"M2","b"],[490,480,"",""]]],
+ [325,560,100,74,"Turret motor","TT gear","#4a5568",[[360,560,"",""],[390,560,"",""]]],
+ [435,560,100,74,"Arm motor","TT gear","#4a5568",[[460,560,"",""],[490,560,"",""]]],
+ [100,655,170,75,"USB-C hub","webcam + power","#1f4fa3",[[270,680,"USB-C","r"]]],
+ [620,130,220,580,"Arduino UNO Q","","#00787f",[[620,160,"VIN","l"],[620,200,"5V","l"],[620,330,"D3 ~","l"],[620,360,"D5 ~","l"],[620,390,"D6 ~","l"],[620,420,"D9 ~","l"],[620,680,"USB-C","l"],[840,170,"3.3V","r"],[840,200,"5V","r"],[840,250,"SDA","r"],[840,280,"SCL","r"],[840,375,"D7","r"],[840,420,"D8","r"],[840,520,"D2","r"],[840,595,"D10","r"],[840,690,"A0","r"],[730,710,"GND","b"]]],
+ [1060,145,160,150,"MPU6050","on turntable","#1f4fa3",[[1060,170,"VCC","l"],[1060,200,"GND","l"],[1060,250,"SDA","l"],[1060,280,"SCL","l"]]],
+ [1060,325,160,130,"HC-SR04","distance","#1f4fa3",[[1060,345,"VCC","l"],[1060,375,"Trig","l"],[1060,420,"Echo","l"],[1060,440,"GND","l"]]],
+ [1060,500,150,55,"Button","shutter / stop","#4a5568",[[1060,520,"leg 1","l"],[1060,540,"leg 2","l"]]],
+ [1060,570,160,65,"Speaker","4–8 Ω","#4a5568",[[1060,595,"+","l"],[1060,615,"–","l"]]],
+ [1060,650,160,70,"Light sensor","photoresistor","#4a5568",[[1060,665,"leg 1","l"],[1060,690,"leg 2","l"]]],
+];
+
+// Wires: colour, points, optional label [x, y, text]
+const wires=[
+ [C.v12,[[140,95],[140,60],[600,60],[600,160],[620,160]],[380,52,"12 V"]],
+ [C.gnd,[[100,135],[60,135],[60,770],[1020,770]],[520,790,"GND (common)"]],
+ [C.v5,[[620,200],[290,200],[290,270],[330,270]],[455,192,"5 V from UNO Q"]],
+ [C.gnd,[[330,310],[60,310]]],
+ [C.pwm,[[530,330],[620,330]]],[C.pwm,[[530,360],[620,360]]],[C.pwm,[[530,390],[620,390]]],[C.pwm,[[530,420],[620,420]]],
+ [C.gnd,[[530,450],[570,450],[570,770]]],
+ [C.mot,[[360,480],[360,560]]],[C.mot,[[390,480],[390,560]]],[C.mot,[[460,480],[460,560]]],[C.mot,[[490,480],[490,560]]],
+ ["#0aa5b8",[[270,680],[620,680]],[440,672,"USB-C cable"]],
+ [C.gnd,[[730,710],[730,770]]],
+ [C.v33,[[840,170],[1060,170]]],[C.v33,[[880,170],[880,665],[1060,665]]],
+ [C.v5,[[840,200],[900,200],[900,345],[1060,345]]],
+ [C.sda,[[840,250],[1060,250]]],[C.scl,[[840,280],[1060,280]]],
+ [C.trig,[[840,375],[1060,375]]],
+ [C.echo,[[840,420],[950,420]]],[C.echo,[[1000,420],[1060,420]]],
+ [C.gnd,[[930,420],[930,438]]],[C.gnd,[[930,488],[930,500],[1020,500]]],
+ [C.dig,[[840,520],[1060,520]]],
+ [C.v6,[[840,595],[950,595]]],[C.v6,[[1000,595],[1060,595]]],
+ [C.ana,[[840,690],[1060,690]]],
+ [C.gnd,[[1060,200],[1020,200],[1020,770]]],[C.gnd,[[1060,440],[1020,440]]],[C.gnd,[[1060,540],[1020,540]]],[C.gnd,[[1060,615],[1020,615]]],
+ [C.gnd,[[980,690],[980,700]]],[C.gnd,[[980,745],[980,755],[1020,755]]],
+];
+const dots=[[60,310],[570,770],[730,770],[880,170],[930,420],[1020,500],[1020,440],[1020,540],[1020,615],[980,690],[1020,755]];
+
+const zig=(x1,y1,x2,y2,c)=>{const n=6,pts=[];for(let i=0;i<=n;i++){const t=i/n,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,o=(i===0||i===n)?0:(i%2?7:-7);pts.push(y1===y2?`${x},${y+o}`:`${x+o},${y}`)}return `<polyline points="${pts.join(" ")}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`};
+
+let s="";
+s+=wires.map(([c,p,l])=>`<polyline points="${p.map(q=>q.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>`+(l?`<text class="wl" x="${l[0]}" y="${l[1]}" text-anchor="middle" fill="${c}">${l[2]}</text>`:"")).join("");
+s+=zig(980,700,980,745,C.gnd)+`<text x="992" y="728" fill="var(--ink)" class="wl">10 kΩ</text>`;
+s+=zig(950,420,1000,420,C.echo)+`<text x="975" y="406" text-anchor="middle" fill="var(--ink)" class="wl">1 kΩ</text>`;
+s+=zig(930,438,930,488,C.gnd)+`<text x="942" y="468" fill="var(--ink)" class="wl">2 kΩ</text>`;
+s+=zig(950,595,1000,595,C.v6)+`<text x="975" y="581" text-anchor="middle" fill="var(--ink)" class="wl">270 Ω</text>`;
+s+=parts.map(([x,y,w,h,t,sub,f,pins])=>{
+  let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${f}"/><rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="6" fill="none" stroke="#ffffff" stroke-opacity=".18"/>`;
+  const leftOnly=x>=1000, cx=leftOnly?x+w-12:x+w/2, anc=leftOnly?"end":"middle", ty=t==="Arduino UNO Q"?y+h/2-6:(t.includes("motor")?y+h/2+4:y+h/2+(sub?-2:5));
+  g+=`<text class="t" x="${cx}" y="${ty}" text-anchor="${anc}">${t}</text>`;
+  if(sub)g+=`<text class="s" x="${cx}" y="${ty+18}" text-anchor="${anc}">${sub}</text>`;
+  if(t==="Arduino UNO Q")g+=`<text class="s" x="${cx}" y="${ty+20}" text-anchor="middle">3.3 V logic</text>`;
+  g+=pins.map(([px,py,lab,side])=>{
+    const a=side==="l"?["start",px+9,py+4.5]:side==="r"?["end",px-9,py+4.5]:side==="t"?["middle",px,py+19]:["middle",px+(lab==="M1"||lab==="M2"?15:0),py-9];
+    return `<circle cx="${px}" cy="${py}" r="4.5" fill="#fff" stroke="#11182a" stroke-width="1.5"/>`+(lab?`<text class="on" x="${a[1]}" y="${a[2]}" text-anchor="${a[0]}">${lab}</text>`:"");
+  }).join("");
+  return g;
+}).join("");
+s+=dots.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.5" fill="var(--ink)"/>`).join("");
+document.getElementById("sch").innerHTML=s;
+
+const T=[
+ ["Power",["From","To","Note"],[["Battery + (12 V)","UNO Q VIN","or power through the USB-C hub"],["Battery –","UNO Q GND",""],["UNO Q 5V","Cytron VB+","motor power; never 12 V on the Cytron (max 9.5 V)"],["UNO Q GND","Cytron VB–",""]],C.v12],
+ ["Motors (Cytron)",["From","To","Note"],[["UNO Q D3 / D5","Cytron M1A / M1B","PWM, turret motor"],["UNO Q D6 / D9","Cytron M2A / M2B","PWM, arm motor"],["UNO Q GND","Cytron GND",""],["Cytron M1 terminals","Turret TT motor","upright in the base, hub turns the turntable"],["Cytron M2 terminals","Arm TT motor","side of the head, waves the flag"]],C.pwm],
+ ["MPU6050 (on the turntable)",["From","To","Note"],[["VCC","UNO Q 3.3V",""],["GND","UNO Q GND",""],["SDA","UNO Q SDA",""],["SCL","UNO Q SCL","flat, chip side up, turns with the head"]],C.sda],
+ ["HC-SR04 (front of head)",["From","To","Note"],[["VCC","UNO Q 5V","needs 5 V"],["Trig","UNO Q D7",""],["Echo","1 kΩ → D8","never straight to D8"],["D8","2 kΩ → GND","divider: 5 V → 3.3 V"],["GND","UNO Q GND",""]],C.echo],
+ ["Speaker",["From","To","Note"],[["UNO Q D10","270 Ω → speaker +","limits the pin current to about 12 mA"],["Speaker –","GND","quiet but safe; no polarity for beeps"]],C.v6],
+ ["Button, light, webcam",["From","To","Note"],[["Button leg 1","UNO Q D2","internal pull-up"],["Button leg 2","GND","shutter / stop"],["Light leg 1","UNO Q 3.3V","no polarity"],["Light leg 2","UNO Q A0",""],["UNO Q A0","10 kΩ → GND","brighter = higher"],["Webcam","USB-C hub → UNO Q","hub also brings power"]],C.ana],
+];
+document.getElementById("tables").innerHTML=T.map(([h,heads,rows,c])=>`<div class="card"><h3><span class="sw" style="background:${c}"></span>${h}</h3><div class="scroll" style="border:0;background:none"><table><thead><tr>${heads.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`).join("");
+}
+</script>
