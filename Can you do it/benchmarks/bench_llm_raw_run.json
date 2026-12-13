@@ -1,0 +1,519 @@
+{
+ "qwen2.5:0.5b": {
+  "summary": {
+   "model": "qwen2.5:0.5b",
+   "load_s": 3.1,
+   "memory_mb": 631,
+   "raw_correct": 7,
+   "final_correct": 9,
+   "tests": 12,
+   "avg_s": 4.5,
+   "max_s": 10.5,
+   "tokens_per_s": 8.9
+  },
+  "rows": [
+   {
+    "sentence": "write Hi on the LED matrix and then tell me it is done",
+    "raw_ok": false,
+    "final_ok": true,
+    "seconds": 3.5,
+    "tokens_per_s": 9.1,
+    "raw_plan": [
+     {
+      "skill": "reply",
+      "args": {
+       "message": "Hi is done."
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"reply\",\"args\":{\"message\":\"Hi is done.\"}}]}"
+   },
+   {
+    "sentence": "what is your yaw?",
+    "raw_ok": false,
+    "final_ok": false,
+    "seconds": 3.1,
+    "tokens_per_s": 8.9,
+    "raw_plan": [
+     {
+      "skill": "reply",
+      "args": {
+       "message": "Your yaw is 0."
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"reply\",\"args\":{\"message\":\"Your yaw is 0.\"}}]}"
+   },
+   {
+    "sentence": "how bright is it?",
+    "raw_ok": false,
+    "final_ok": false,
+    "seconds": 3.1,
+    "tokens_per_s": 9.0,
+    "raw_plan": [
+     {
+      "skill": "reply",
+      "args": {
+       "message": "The LED matrix is bright."
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"reply\",\"args\":{\"message\":\"The LED matrix is bright.\"}}]}"
+   },
+   {
+    "sentence": "wave twice",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 2.3,
+    "tokens_per_s": 9.2,
+    "raw_plan": [
+     {
+      "skill": "wave",
+      "args": {
+       "times": 2.0
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"wave\",\"args\":{\"times\":2}}]}"
+   },
+   {
+    "sentence": "take a photo",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 2.1,
+    "tokens_per_s": 9.2,
+    "raw_plan": [
+     {
+      "skill": "snap",
+      "args": {}
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"snap\",\"args\":{}}]}"
+   },
+   {
+    "sentence": "show a sad face on the LED",
+    "raw_ok": true,
+    "final_ok": false,
+    "seconds": 2.8,
+    "tokens_per_s": 9.0,
+    "raw_plan": [
+     {
+      "skill": "led_face",
+      "args": {
+       "name": "sad"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"led_face\",\"args\":{\"name\":\"sad\"}}]}"
+   },
+   {
+    "sentence": "turn to 45 degrees and tell me your yaw",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 4.5,
+    "tokens_per_s": 8.9,
+    "raw_plan": [
+     {
+      "skill": "turn_to",
+      "args": {
+       "angle": 45.0
+      }
+     },
+     {
+      "skill": "report",
+      "args": {
+       "what": "yaw"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"turn_to\",\"args\":{\"angle\":45}},{\"skill\":\"report\",\"args\":{\"what\":\"yaw\"}}]}"
+   },
+   {
+    "sentence": "beep at 440 hertz",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 3.2,
+    "tokens_per_s": 9.0,
+    "raw_plan": [
+     {
+      "skill": "beep",
+      "args": {
+       "freq": 440.0
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"beep\",\"args\":{\"freq\":440}}]}"
+   },
+   {
+    "sentence": "find someone and tell me how many people you see",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 7.8,
+    "tokens_per_s": 8.7,
+    "raw_plan": [
+     {
+      "skill": "scan",
+      "args": {}
+     },
+     {
+      "skill": "track_face",
+      "args": {
+       "seconds": 3.0
+      }
+     },
+     {
+      "skill": "wait_smile",
+      "args": {
+       "timeout": 15.0
+      }
+     },
+     {
+      "skill": "snap",
+      "args": {}
+     },
+     {
+      "skill": "report",
+      "args": {
+       "what": "people"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"scan\",\"args\":{}},{\"skill\":\"track_face\",\"args\":{\"seconds\":3}},{\"skill\":\"wait_smile\",\"args\":{\"timeout\":15}},{\"skill\":\"snap\",\"args\":{}},{\"skill\":\"report\",\"args\":{\"what\":\"people\"}}]}"
+   },
+   {
+    "sentence": "when someone walks up, wave at them, wait for a smile, take their photo, and tell me how far away they were",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 10.5,
+    "tokens_per_s": 8.6,
+    "raw_plan": [
+     {
+      "skill": "wait_for_person",
+      "args": {
+       "max_cm": 100.0,
+       "timeout": 60.0
+      }
+     },
+     {
+      "skill": "wave",
+      "args": {
+       "times": 1.0
+      }
+     },
+     {
+      "skill": "wait_smile",
+      "args": {
+       "timeout": 15.0
+      }
+     },
+     {
+      "skill": "snap",
+      "args": {}
+     },
+     {
+      "skill": "report",
+      "args": {
+       "what": "distance"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"wait_for_person\",\"args\":{\"max_cm\":100,\"timeout\":60}},{\"skill\":\"wave\",\"args\":{\"times\":1}},{\"skill\":\"wait_smile\",\"args\":{\"timeout\":15}},{\"skill\":\"snap\",\"args\":{}},{\"skill\":\"report\",\"args\":{\"what\":\"distance\"}}]}"
+   },
+   {
+    "sentence": "play happy birthday",
+    "raw_ok": false,
+    "final_ok": true,
+    "seconds": 2.3,
+    "tokens_per_s": 9.2,
+    "raw_plan": [],
+    "llm_output": "{\"plan\":[{\"skill\":\"play\",\"args\":{\"song\":\"birthday\"}}]}"
+   },
+   {
+    "sentence": "can you make me a burger?",
+    "raw_ok": false,
+    "final_ok": true,
+    "seconds": 8.7,
+    "tokens_per_s": 8.6,
+    "raw_plan": [
+     {
+      "skill": "scan",
+      "args": {}
+     },
+     {
+      "skill": "wait_for_person",
+      "args": {
+       "max_cm": 100.0,
+       "timeout": 60.0
+      }
+     },
+     {
+      "skill": "wait_smile",
+      "args": {
+       "timeout": 15.0
+      }
+     },
+     {
+      "skill": "snap",
+      "args": {}
+     },
+     {
+      "skill": "report",
+      "args": {
+       "what": "people"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"scan\",\"args\":{}},{\"skill\":\"wait_for_person\",\"args\":{\"max_cm\":100,\"timeout\":60}},{\"skill\":\"wait_smile\",\"args\":{\"timeout\":15}},{\"skill\":\"snap\",\"args\":{}},{\"skill\":\"report\",\"args\":{\"what\":\"people\"}}]}"
+   }
+  ]
+ },
+ "qwen2.5:1.5b": {
+  "summary": {
+   "model": "qwen2.5:1.5b",
+   "load_s": 184.1,
+   "memory_mb": 1173,
+   "raw_correct": 12,
+   "final_correct": 11,
+   "tests": 12,
+   "avg_s": 12.0,
+   "max_s": 36.4,
+   "tokens_per_s": 2.9
+  },
+  "rows": [
+   {
+    "sentence": "write Hi on the LED matrix and then tell me it is done",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 14.7,
+    "tokens_per_s": 2.8,
+    "raw_plan": [
+     {
+      "skill": "led_text",
+      "args": {
+       "text": "Hi"
+      }
+     },
+     {
+      "skill": "reply",
+      "args": {
+       "message": "I am done"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"led_text\",\"args\":{\"text\":\"Hi\"}},{\"skill\":\"reply\",\"args\":{\"message\":\"I am done\"}}]}"
+   },
+   {
+    "sentence": "what is your yaw?",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 7.6,
+    "tokens_per_s": 2.9,
+    "raw_plan": [
+     {
+      "skill": "report",
+      "args": {
+       "what": "yaw"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"report\",\"args\":{\"what\":\"yaw\"}}]}"
+   },
+   {
+    "sentence": "how bright is it?",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 7.7,
+    "tokens_per_s": 2.9,
+    "raw_plan": [
+     {
+      "skill": "report",
+      "args": {
+       "what": "light"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"report\",\"args\":{\"what\":\"light\"}}]}"
+   },
+   {
+    "sentence": "wave twice",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 7.0,
+    "tokens_per_s": 2.9,
+    "raw_plan": [
+     {
+      "skill": "wave",
+      "args": {
+       "times": 2.0
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"wave\",\"args\":{\"times\":2}}]}"
+   },
+   {
+    "sentence": "take a photo",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 6.5,
+    "tokens_per_s": 2.9,
+    "raw_plan": [
+     {
+      "skill": "snap",
+      "args": {}
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"snap\",\"args\":{}}]}"
+   },
+   {
+    "sentence": "show a sad face on the LED",
+    "raw_ok": true,
+    "final_ok": false,
+    "seconds": 8.4,
+    "tokens_per_s": 2.9,
+    "raw_plan": [
+     {
+      "skill": "led_face",
+      "args": {
+       "name": "sad"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"led_face\",\"args\":{\"name\":\"sad\"}}]}"
+   },
+   {
+    "sentence": "turn to 45 degrees and tell me your yaw",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 13.8,
+    "tokens_per_s": 2.8,
+    "raw_plan": [
+     {
+      "skill": "turn_to",
+      "args": {
+       "angle": 45.0
+      }
+     },
+     {
+      "skill": "report",
+      "args": {
+       "what": "yaw"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"turn_to\",\"args\":{\"angle\":45}},{\"skill\":\"report\",\"args\":{\"what\":\"yaw\"}}]}"
+   },
+   {
+    "sentence": "beep at 440 hertz",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 11.9,
+    "tokens_per_s": 2.8,
+    "raw_plan": [
+     {
+      "skill": "beep",
+      "args": {
+       "freq": 440.0,
+       "ms": 100.0
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"beep\",\"args\":{\"freq\":440,\"ms\":100}}]}"
+   },
+   {
+    "sentence": "find someone and tell me how many people you see",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 11.8,
+    "tokens_per_s": 2.8,
+    "raw_plan": [
+     {
+      "skill": "scan",
+      "args": {}
+     },
+     {
+      "skill": "report",
+      "args": {
+       "what": "people"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"scan\",\"args\":{}},{\"skill\":\"report\",\"args\":{\"what\":\"people\"}}]}"
+   },
+   {
+    "sentence": "when someone walks up, wave at them, wait for a smile, take their photo, and tell me how far away they were",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 36.4,
+    "tokens_per_s": 2.8,
+    "raw_plan": [
+     {
+      "skill": "wave",
+      "args": {
+       "times": 2.0
+      }
+     },
+     {
+      "skill": "wait_for_person",
+      "args": {
+       "max_cm": 150.0,
+       "timeout": 60.0
+      }
+     },
+     {
+      "skill": "check_framing",
+      "args": {}
+     },
+     {
+      "skill": "wait_smile",
+      "args": {
+       "timeout": 20.0
+      }
+     },
+     {
+      "skill": "snap",
+      "args": {}
+     },
+     {
+      "skill": "report",
+      "args": {
+       "what": "distance"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"wave\",\"args\":{\"times\":2}},{\"skill\":\"wait_for_person\",\"args\":{\"max_cm\":150,\"timeout\":60}},{\"skill\":\"check_framing\",\"args\":{}},{\"skill\":\"wait_smile\",\"args\":{\"timeout\":20}},{\"skill\":\"snap\",\"args\":{}},{\"skill\":\"report\",\"args\":{\"what\":\"distance\"}}]}"
+   },
+   {
+    "sentence": "play happy birthday",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 7.5,
+    "tokens_per_s": 2.9,
+    "raw_plan": [
+     {
+      "skill": "melody",
+      "args": {
+       "song": "birthday"
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"melody\",\"args\":{\"song\":\"birthday\"}}]}"
+   },
+   {
+    "sentence": "can you make me a burger?",
+    "raw_ok": true,
+    "final_ok": true,
+    "seconds": 10.6,
+    "tokens_per_s": 2.9,
+    "raw_plan": [
+     {
+      "skill": "reply",
+      "args": {
+       "message": "Sorry, I can't do that."
+      }
+     }
+    ],
+    "llm_output": "{\"plan\":[{\"skill\":\"reply\",\"args\":{\"message\":\"Sorry, I can't do that.\"}}]}"
+   }
+  ]
+ }
+}

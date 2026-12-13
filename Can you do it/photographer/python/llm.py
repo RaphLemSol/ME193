@@ -244,7 +244,18 @@ def repair(command, steps):
         i = names.index("wait_smile")
         steps = steps[:i] + [{"skill": "track_face", "args": {"seconds": 3.0}}] + steps[i:]
         fixes.append("added track_face")
-    # 5. Music: use the notes/song written in the sentence; add the step if it's missing;
+    # 5. Asked for a reading (yaw, light, distance...) but the plan has no report for it:
+    #    small models often just *invent* the answer in a reply ("Your yaw is 0.").
+    #    Add the real report, and drop invented replies unless the sentence asked for one.
+    want_reports = [w for w in wanted if w["skill"] == "report"]
+    missing = [w for w in want_reports
+               if not any(s["skill"] == "report" and s["args"].get("what") == w["args"]["what"] for s in steps)]
+    if missing:
+        if not any(w["skill"] == "reply" for w in wanted):
+            steps = [s for s in steps if s["skill"] != "reply"]
+        steps = steps + missing
+        fixes.append("added report " + ", ".join(w["args"]["what"] for w in missing))
+    # 6. Music: use the notes/song written in the sentence; add the step if it's missing;
     #    drop melody steps the sentence never asked for ("play basketball").
     ms = music_step(command)
     if ms:
@@ -349,7 +360,11 @@ def fallback_plan(command):
     found = []  # (position in sentence, step)
 
     m = re.search(r"\b(?:write|show|display|type|put|say)\s+['\"]?(.+?)['\"]?\s+on\s+(?:the\s+|your\s+)?(?:led|matrix|display|screen)", c)
-    if m:
+    face = re.search(r"\b(happy|sad|thinking|camera|sleepy|done|smil\w*)\s+face\b", c)
+    if face:                                       # "show a sad face on the LED" is a face, not text
+        name = "happy" if face.group(1).startswith("smil") else face.group(1)
+        found.append((face.start(), {"skill": "led_face", "args": {"name": name}}))
+    elif m:
         orig = command[m.start(1):m.end(1)]
         found.append((m.start(), {"skill": "led_text", "args": {"text": orig.strip(" '\"")}}))
     m = re.search(r"\b(walks? up|comes? (?:close|near|up)|approach|someone (?:comes|arrives)|person (?:comes|arrives))", c)
