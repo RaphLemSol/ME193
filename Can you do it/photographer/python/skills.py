@@ -9,6 +9,7 @@ import threading
 import time
 
 import hw
+import melody as melody_lib
 import vision
 
 # ---- tuning (adjust on the real turret) ----
@@ -358,6 +359,40 @@ def check_framing():
     return f"framing ok ({d:.0f} cm)"
 
 
+MELODY_BPM = 120    # default tempo (beats per minute)
+
+
+def melody(song="", notes="", tempo=MELODY_BPM):
+    """Play a melody. song: a built-in tune (twinkle, ode, mary, birthday, jingle, scale,
+    robot). notes: your own, e.g. "C4 E4 G4 C5:2". Neither (or song "new"/"random"):
+    make one up. Returns what was played (made-up tunes include their notes)."""
+    tempo = max(40.0, min(240.0, float(tempo or MELODY_BPM)))
+    key = melody_lib.find_song(song) if song else ""
+    if notes and melody_lib.parse(notes):
+        title, seq, made = "your melody", str(notes), False
+    elif key:
+        title, seq = melody_lib.SONGS[key]
+        made = False
+    else:
+        title, seq, made = "a melody I made up", melody_lib.compose(), True
+    set_status(step=f"melody: {title}")
+    hw.led_text("MUS")
+    beat_s = 60.0 / tempo
+    try:
+        for hz, beats in melody_lib.parse(seq):
+            _check_abort()
+            ms = int(beats * beat_s * 1000)
+            if hz:
+                hw.beep(int(hz), int(ms * 0.9))                  # small gap between notes
+                hw.beep(int(hz / 2), int(ms * 0.9), speaker=2)   # octave below on speaker 2
+            time.sleep(ms / 1000)
+    finally:
+        hw.beep(0, 0)
+        hw.beep(0, 0, speaker=2)
+    hw.led_face("happy")
+    return f"played {title}" + (f": {seq}" if made else "")
+
+
 def reply(message="I am done"):
     set_status(step="reply")
     _publish(str(message))
@@ -384,4 +419,5 @@ SKILLS = {
     "track_face": track_face, "wait_smile": wait_smile, "snap": snap, "report": report,
     "reply": reply, "wait": wait, "stop": stop,
     "wave": wave, "beep": beep, "wait_for_person": wait_for_person, "check_framing": check_framing,
+    "melody": melody,
 }

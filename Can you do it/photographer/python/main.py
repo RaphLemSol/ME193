@@ -139,7 +139,7 @@ def run_command(text):
             out = skills.SKILLS[step["skill"]](**step["args"])
             if isinstance(out, dict):
                 out = ", ".join(f"{k}: {v}" for k, v in out.items())
-            if out and step["skill"] in ("report", "snap", "scan", "check_framing", "wait_for_person", "wait_smile"):
+            if out and step["skill"] in ("report", "snap", "scan", "check_framing", "wait_for_person", "wait_smile", "melody"):
                 results.append(str(out))
         except skills.Aborted:
             error = "stopped by /stop or the button"

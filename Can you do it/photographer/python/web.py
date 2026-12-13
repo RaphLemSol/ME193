@@ -105,6 +105,8 @@ h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:600}
    <button data-cmd="check the framing">🖼️ Check framing</button>
    <button data-cmd="how far away is the closest thing?">📏 Distance</button>
    <button data-cmd="write Hi on the LED matrix and then tell me it is done">💬 Say Hi</button>
+   <button data-cmd="play twinkle twinkle little star">🎵 Play a song</button>
+   <button data-cmd="make up a melody for me">🎼 Make up a melody</button>
    <button data-cmd="/status">ℹ️ Status</button>
   </div>
   <button id="stop">■ STOP</button>
@@ -114,7 +116,7 @@ h2{font-size:14px;margin:0 0 8px;color:var(--dim);font-weight:600}
    <h2>Talk to the robot</h2>
    <div id="chat"></div>
    <form id="f"><input id="text" placeholder="e.g. wave three times and show a happy face" autocomplete="off"><button id="send">Send</button></form>
-   <div class="hint">Plain English works. The first command after a restart takes ~30 s while the AI model loads.</div>
+   <div class="hint">Plain English works, and you can just chat. Songs: twinkle, ode to joy, mary, happy birthday, jingle bells, scale, robot jingle. Your own tune: <code>play C4 E4 G4 C5:2</code> (letter + octave, # sharp, :2 = longer). The first command after a restart takes ~30 s while the AI model loads.</div>
   </section>
   <section class="card">
    <h2>Sensors (live)</h2>

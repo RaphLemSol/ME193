@@ -12,6 +12,8 @@ import time
 
 import requests
 
+import melody as melody_lib
+
 MODEL = os.environ.get("LLM_MODEL", "qwen2.5:0.5b")
 TIMEOUT = 90
 
@@ -61,17 +63,28 @@ Skills (use only these):
 - beep(freq, ms): play a beep
 - wait_for_person(max_cm, timeout): wait until someone is closer than max_cm
 - check_framing(): tell the person to step back or come closer
+- melody(song, notes, tempo): play music. song is twinkle, ode, mary, birthday, jingle, scale or robot. notes is the user's own tune like "C4 E4 G4 C5:2". Leave both empty to make up a new melody.
 - reply(message): send a message to the user
 - wait(seconds)
 - stop()
 Use report when the user asks for information. End with reply only if the user asks to be told something that is not a report.
+If the command asks for something none of these skills can do, reply with exactly:
+{"plan":[{"skill":"reply","args":{"message":"Sorry, I can't do that."}}]}
 Examples:
+"can you cook me dinner?" ->
+{"plan":[{"skill":"reply","args":{"message":"Sorry, I can't do that."}}]}
 "write Hi on the LED matrix and then tell me it is done" ->
 {"plan":[{"skill":"led_text","args":{"text":"Hi"}},{"skill":"reply","args":{"message":"I am done"}}]}
 "turn to 90 degrees and tell me your yaw" ->
 {"plan":[{"skill":"turn_to","args":{"angle":90}},{"skill":"report","args":{"what":"yaw"}}]}
 "how bright is it?" ->
 {"plan":[{"skill":"report","args":{"what":"light"}}]}
+"play happy birthday" ->
+{"plan":[{"skill":"melody","args":{"song":"birthday"}}]}
+"play C4 D4 E4 C4:2" ->
+{"plan":[{"skill":"melody","args":{"notes":"C4 D4 E4 C4:2"}}]}
+"make up a song for me" ->
+{"plan":[{"skill":"melody","args":{}}]}
 "show Hello on the display, then say you are finished" ->
 {"plan":[{"skill":"led_text","args":{"text":"Hello"}},{"skill":"reply","args":{"message":"I am finished"}}]}
 "look around and tell me how many people are here" ->
@@ -88,6 +101,7 @@ ARGS = {  # allowed args and their types
     "wait": {"seconds": float}, "stop": {},
     "wave": {"times": float}, "beep": {"freq": float, "ms": float},
     "wait_for_person": {"max_cm": float, "timeout": float}, "check_framing": {},
+    "melody": {"song": str, "notes": str, "tempo": float},
 }
 
 
@@ -150,6 +164,52 @@ def llm_available():
 
 PHOTO_WORDS = ("smile", "photo", "picture", "pic", "snap", "track", "follow", "centre", "center")
 
+# Words for things this robot can actually do. A sentence with none of them (e.g. "make me
+# a burger") is refused right away, without asking the LLM: small models always invent
+# *some* plan, so they can't be trusted to say no.
+CAN_DO = re.compile(r"\b(" + "|".join([
+    r"led", r"matrix", r"display", r"screen", r"show", r"write", r"type", r"say", r"text", r"face",
+    r"happy", r"sad", r"sleepy", r"thinking",
+    r"turn", r"rotate", r"look", r"left", r"right", r"head", r"turret", r"yaw", r"angle", r"heading", r"tilt",
+    r"scan", r"find", r"search", r"people", r"person", r"someone", r"anyone", r"how many", r"track", r"follow",
+    r"smil\w*", r"photo\w*", r"picture", r"pic", r"pics", r"snap", r"selfie", r"camera", r"shoot",
+    r"wave", r"waving", r"arm", r"hand", r"greet",
+    r"beep", r"sound", r"buzz", r"tone", r"noise", r"hz", r"hertz",
+    r"distance", r"far", r"close", r"near", r"approach\w*", r"walks?", r"comes?",
+    r"light", r"bright\w*", r"dark",
+    r"fram\w*", r"step back", r"closer",
+    r"wait", r"stop", r"status", r"done", r"finished", r"report",
+    r"melod\w*", r"song", r"songs", r"music", r"tune", r"sing", r"play", r"notes?", r"compose",
+    r"jingle", r"twinkle", r"birthday", r"scale",
+]) + r")\b", re.I)
+MUSIC_RE = re.compile(r"\b(melod\w*|song|music|tune|sing|compose|jingle|twinkle|birthday|scale|notes?)\b", re.I)
+
+
+def music_step(command):
+    """The melody step a sentence asks for, or None. Notes and song names are read straight
+    from the sentence (small models garble note lists)."""
+    notes = melody_lib.find_notes(command)
+    song = melody_lib.find_song(command)
+    if not (notes or song or MUSIC_RE.search(command)):
+        return None
+    args = {"notes": notes} if notes else ({"song": song} if song else {})
+    m = re.search(r"(\d+)\s*bpm", command.lower())
+    if m:
+        args["tempo"] = float(m.group(1))
+    elif re.search(r"\b(fast|faster|quick)\b", command.lower()):
+        args["tempo"] = 180.0
+    elif re.search(r"\b(slow|slower|slowly)\b", command.lower()):
+        args["tempo"] = 80.0
+    return {"skill": "melody", "args": args}
+CANT_MESSAGE = ("Sorry, I can't do that. I'm a robot photographer: I can take photos, wait for a "
+                "smile, wave, scan for people, show text or faces on my LED, beep, play melodies, and tell you the "
+                "distance, light level or my head angle.")
+
+
+def can_do(command):
+    """True if the sentence mentions at least one thing this robot can do."""
+    return bool(CAN_DO.search(command))
+
 
 def repair(command, steps):
     """Fix the mistakes small models make most often. Returns (steps, list of fixes).
@@ -184,7 +244,56 @@ def repair(command, steps):
         i = names.index("wait_smile")
         steps = steps[:i] + [{"skill": "track_face", "args": {"seconds": 3.0}}] + steps[i:]
         fixes.append("added track_face")
+    # 5. Music: use the notes/song written in the sentence; add the step if it's missing;
+    #    drop melody steps the sentence never asked for ("play basketball").
+    ms = music_step(command)
+    if ms:
+        if any(s["skill"] == "melody" for s in steps):
+            steps = [ms if s["skill"] == "melody" else s for s in steps]
+        else:
+            steps = steps + [ms]
+            fixes.append("added melody")
+    elif any(s["skill"] == "melody" for s in steps):
+        steps = [s for s in steps if s["skill"] != "melody"]
+        fixes.append("removed melody")
     return (steps or wanted), fixes
+
+
+# ------------------------------------------------------------------ chat
+CHAT_SYSTEM = """You are the Robot Photographer, a small friendly robot built from 3 mm wood for a robotics class.
+What you can physically do: take photos with your webcam, wait for someone to smile, wave your arm,
+turn your head to look around for people, show short text or faces on your LED matrix, beep and play
+simple melodies on two small speakers, and measure distance, light and your head angle.
+You cannot move around (no wheels), cannot pick things up, cook, fetch, clean or buy anything, have no
+internet, and cannot talk out loud or play recorded music.
+Always talk as the robot (never call yourself an AI or a language model).
+Answer in one to three short, friendly sentences about the user's message only. If the user asks you to
+do something physical you cannot do, say kindly that you can't do it and suggest one thing you can do."""
+
+CHAT_EXAMPLES = [
+    ("hello!", "Hi there! I'm ready to take some photos. Want me to take yours?"),
+    ("can you fetch me a drink?",
+     "Sorry, I can't fetch things, I have no wheels or hands! I could wave at you or play you a song instead."),
+]
+
+
+def chat(command):
+    """A short conversational answer for sentences that aren't a robot command."""
+    msgs = [{"role": "system", "content": CHAT_SYSTEM}]
+    for q, a in CHAT_EXAMPLES:
+        msgs += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
+    msgs.append({"role": "user", "content": command})
+    r = requests.post(URL, json={"model": MODEL, "stream": False, "messages": msgs,
+                                 "options": {"temperature": 0.4, "num_predict": 90}}, timeout=TIMEOUT)
+    r.raise_for_status()
+    text = r.json()["message"]["content"].strip().strip('"')
+    if not text:
+        raise ValueError("empty chat reply")
+    # keep at most three complete sentences (drop one that was cut off)
+    parts = [p for p in re.split(r"(?<=[.!?])\s+", text) if p]
+    if len(parts) > 1 and not parts[-1].endswith((".", "!", "?")):
+        parts = parts[:-1]
+    return " ".join(parts[:3])
 
 
 def warmup():
@@ -201,6 +310,15 @@ def plan(command):
     """Returns (steps, info)."""
     info = {"model": MODEL, "source": "llm", "retries": 0, "seconds": 0.0, "error": None, "fixes": []}
     t0 = time.time()
+    if not can_do(command):        # not a robot command: chat (and politely refuse impossible asks)
+        try:
+            msg = chat(command)
+            info["source"] = "chat"
+        except Exception as e:
+            msg = CANT_MESSAGE
+            info["source"], info["error"] = "refused", f"{e.__class__.__name__}: {e}"
+        info["seconds"] = round(time.time() - t0, 2)
+        return [{"skill": "reply", "args": {"message": msg}}], info
     for attempt in range(2):
         try:
             raw = validate(ask_llm(command))
@@ -273,9 +391,13 @@ def fallback_plan(command):
     m = re.search(r"\b(?:tell me|say)\b[^.,;]*?\b(done|finished)", c)
     if m:
         found.append((m.start() + 2000, {"skill": "reply", "args": {"message": "I am done"}}))
+    ms = music_step(command)
+    if ms:
+        m = MUSIC_RE.search(command) or re.search(r"\bplay\b", c)
+        found.append((m.start() if m else 0, ms))
     if re.search(r"\bstop\b", c) and not found:
         found.append((0, {"skill": "stop", "args": {}}))
     if not found:
-        return [{"skill": "reply", "args": {"message": f"Sorry, I don't know how to: {command}"}}]
+        return [{"skill": "reply", "args": {"message": CANT_MESSAGE}}]
     found.sort(key=lambda t: t[0])
     return [s for _, s in found]
